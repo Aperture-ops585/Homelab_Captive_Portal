@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "homelab-captive-portal"
+version = "0.1.0"
+description = "Captive portal backed by central WebAuthn transactions"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "Flask>=3.0,<4",
+    "fritzconnection>=1.12,<2",
+    "gunicorn>=23,<24",
+    "Pillow>=10,<12",
+    "qrcode[pil]>=7.4,<9",
+    "requests>=2.31,<3",
+]
+
+[project.scripts]
+homelab-captive-portal = "homelab_captive_portal.app:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+homelab_captive_portal = ["templates/*.html", "static/css/*.css", "static/js/*.js"]
+
+[tool.unittest]
+start-directory = "tests"

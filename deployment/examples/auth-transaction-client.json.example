@@ -1,0 +1,6 @@
+{
+    "server_url": "https://web-auth.example.com",
+    "client_id": "homelab_captive_portal",
+    "client_secret": "generated-by-auth-server/scripts/manage_clients.py",
+    "request_timeout": 5
+}

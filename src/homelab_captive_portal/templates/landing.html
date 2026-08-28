@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal — Network Access Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/portal.css') }}">
+</head>
+<body data-internet-redirect-url="{{ internet_redirect_url }}">
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-brand">
+                <div class="status-dot"></div>
+                <h1>Network Access Hub</h1>
+            </div>
+
+            <button class="btn-request-all" onclick="requestAccess('all')">
+                Request All Access
+            </button>
+
+            <div class="sidebar-menu" id="sidebarMenu">
+                <!-- gateway menu items -->
+                <div id="menu-gateway" class="service-menu">
+                    <button class="menu-item active" onclick="switchActiveTab('guest')" id="tabBtn-guest">
+                        <span>Guest Wi-Fi</span>
+                        <span class="lock-badge locked" id="badge-guest">Locked</span>
+                    </button>
+                    <button class="menu-item" onclick="switchActiveTab('homelab')" id="tabBtn-homelab">
+                        <span>Homelab Private</span>
+                        <span class="lock-badge locked" id="badge-homelab">Locked</span>
+                    </button>
+                    <button class="menu-item" onclick="switchActiveTab('wireguard')" id="tabBtn-wireguard">
+                        <span>WireGuard VPN</span>
+                        <span class="lock-badge locked" id="badge-wireguard">Locked</span>
+                    </button>
+                    <button class="menu-item" onclick="switchActiveTab('headscale')" id="tabBtn-headscale">
+                        <span>Headscale VPN</span>
+                        <span class="lock-badge locked" id="badge-headscale">Locked</span>
+                    </button>
+                    <button class="menu-item" onclick="switchActiveTab('remote_host')" id="tabBtn-remote_host">
+                        <span>Remote Host</span>
+                        <span class="lock-badge locked" id="badge-remote_host">Locked</span>
+                    </button>
+                    <button class="menu-item" onclick="switchActiveTab('openvpn')" id="tabBtn-openvpn">
+                        <span>OpenVPN</span>
+                        <span class="lock-badge locked" id="badge-openvpn">Locked</span>
+                    </button>
+                    <button class="menu-item" onclick="switchActiveTab('ntfy')" id="tabBtn-ntfy">
+                        <span>Ntfy Service</span>
+                        <span class="lock-badge locked" id="badge-ntfy">Locked</span>
+                    </button>
+                    <button class="menu-item" onclick="switchActiveTab('github')" id="tabBtn-github">
+                        <span>GitHub API</span>
+                        <span class="lock-badge locked" id="badge-github">Locked</span>
+                    </button>
+                    <button class="menu-item" onclick="switchActiveTab('xray')" id="tabBtn-xray">
+                        <span>Xray Proxy</span>
+                        <span class="lock-badge locked" id="badge-xray">Locked</span>
+                    </button>
+                    <button class="menu-item" onclick="switchActiveTab('matrix')" id="tabBtn-matrix">
+                        <span>Matrix Chat</span>
+                        <span class="lock-badge locked" id="badge-matrix">Locked</span>
+                    </button>
+                    <button class="menu-item" onclick="switchActiveTab('admin')" id="tabBtn-admin">
+                        <span>Service Admin</span>
+                        <span class="lock-badge locked" id="badge-admin">Locked</span>
+                    </button>
+                </div>
+
+                <!-- service-node menu items -->
+                <div id="menu-service-node" class="service-menu is-hidden">
+                    <button class="menu-item" onclick="switchActiveTab('wireguard_service_node')" id="tabBtn-wireguard_service_node">
+                        <span>WireGuard VPN</span>
+                        <span class="lock-badge locked" id="badge-wireguard_service_node">Locked</span>
+                    </button>
+                    <button class="menu-item" onclick="switchActiveTab('monitor_service_node')" id="tabBtn-monitor_service_node">
+                        <span>Glances Monitor</span>
+                        <span class="lock-badge locked" id="badge-monitor_service_node">Locked</span>
+                    </button>
+                    <button class="menu-item" onclick="switchActiveTab('admin_service_node')" id="tabBtn-admin_service_node">
+                        <span>Service Admin</span>
+                        <span class="lock-badge locked" id="badge-admin_service_node">Locked</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Workspace -->
+        <div class="main-workspace">
+
+            <!-- Device Switcher Widget -->
+            <div class="workspace-topbar">
+                <div class="device-switcher" id="deviceSwitcher">
+                    <button class="btn-settings" id="btnSettings" onclick="toggleDeviceDropdown()" aria-haspopup="true" aria-expanded="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                        </svg>
+                        <span id="activeDeviceLabel">gateway</span>
+                        <span id="activeDeviceDot" class="device-dot"></span>
+                    </button>
+
+                    <div class="device-dropdown" id="deviceDropdown" role="menu">
+                        <div class="device-dropdown-header">Select Active Device</div>
+
+                        <button class="device-option active" id="devOpt-gateway" role="menuitem"
+                            onclick="switchDevice('gateway')">
+                            <span class="device-dot"></span>
+                            gateway
+                            <span class="device-option-meta">Local Machine</span>
+                        </button>
+
+                        <button class="device-option" id="devOpt-service-node" role="menuitem"
+                            onclick="switchDevice('service-node')">
+                            <span class="device-dot muted-device-dot"></span>
+                            service-node
+                            <span class="device-option-meta">Termux / Android</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Floating Status Bar -->
+            <div id="status" class="status-container">
+                <div class="status-spinner"></div>
+                <div id="statusMsg" class="status-message">Initializing...</div>
+            </div>
+
+            <!-- Lock Screen Prompt -->
+            <div id="lockScreen" data-service-panel class="workspace-panel lock-screen">
+                <div class="lock-screen-badge">Locked</div>
+                <h3 id="lockTitle">Service Locked</h3>
+                <p class="panel-desc" id="lockDesc">Secure biometric authentication is required to authorize access and view system credentials for this network service.</p>
+                <button class="btn-authenticate" onclick="requestCurrentTabAccess()">Authenticate Service</button>
+            </div>
+
+            <!-- Guest Wi-Fi Reveal -->
+            <div id="guestReveal" data-service-panel class="workspace-panel">
+                <h2>Guest Wi-Fi Approved</h2>
+                <p class="panel-desc">Your internet access has been successfully authorized on the gateway.</p>
+                <a href="{{ internet_redirect_url }}" class="btn btn-accent block-link">Proceed to Internet</a>
+            </div>
+
+            <!-- Homelab Reveal -->
+            <div id="homelabReveal" data-service-panel class="workspace-panel">
+                <h2>Homelab Private Approved</h2>
+                <p class="panel-desc">Secure authorization granted. You are now permitted to access the private primary homelab Wi-Fi network.</p>
+                <div class="detail-row">
+                    <strong>SSID</strong>
+                    <span id="revealSSID" class="detail-value"></span>
+                </div>
+                <div class="detail-row">
+                    <strong>Password</strong>
+                    <span id="revealPass" class="detail-value"></span>
+                </div>
+                <img id="revealQR" class="qr-img" src="" alt="Wi-Fi QR Code">
+            </div>
+
+            <!-- WireGuard Reveal -->
+            <div id="wireguardReveal" data-service-panel class="workspace-panel">
+                <h2>WireGuard Approved</h2>
+
+                <div class="is-hidden" id="wgRegisterPrompt">
+                    <p class="panel-desc">
+                        Your access request is authorized. Click below to securely generate your client configuration and register your keys on the VPN gateway.
+                    </p>
+                    <button id="btnWgRegister" class="btn btn-accent full-width" onclick="performWgRegistration()">
+                        Register WireGuard Client
+                    </button>
+                    <div class="registration-status" id="wgRegisterStatus"></div>
+                </div>
+
+                <div class="is-hidden" id="wgConfigDetails">
+                    <p class="panel-desc">Client keys registered and tunnels active. Scan the QR code with your mobile app or load the profile configuration below.</p>
+                    <img id="revealWgQR" class="qr-img" src="" alt="WireGuard QR Code">
+                    <textarea class="output-height-280" id="revealWgConfig" readonly></textarea>
+                </div>
+            </div>
+
+            <!-- Headscale Reveal -->
+            <div id="headscaleReveal" data-service-panel class="workspace-panel">
+                <h2>Headscale Approved</h2>
+                <p class="panel-desc">Authorized to connect remote machines to your private Headscale VPN mesh network using this pre-authenticated reusable key.</p>
+                <div class="code-box" id="revealHsCommand"></div>
+                <div class="detail-row">
+                    <strong>Server URL</strong>
+                    <span id="revealHsURL" class="detail-value"></span>
+                </div>
+                <div class="detail-row">
+                    <strong>Auth Key</strong>
+                    <span id="revealHsKey" class="detail-value"></span>
+                </div>
+            </div>
+
+            <!-- Remote Host Reveal -->
+            <div id="remoteHostReveal" data-service-panel class="workspace-panel">
+                <h2>Remote Host Approved</h2>
+                <p class="panel-desc">
+                    Your remote host connection is authorized. Select your environment tab below to get the automated connection script:
+                </p>
+
+                <!-- Tab Navigation -->
+                <div class="button-row">
+                    <button id="tabColab" class="btn btn-tab active flex-1" onclick="switchRemoteTab('colab')">Google Colab</button>
+                    <button id="tabKaggle" class="btn btn-tab flex-1" onclick="switchRemoteTab('kaggle')">Kaggle</button>
+                    <button id="tabBash" class="btn btn-tab flex-1" onclick="switchRemoteTab('bash')">Bash Script</button>
+                </div>
+
+                <!-- Colab Panel -->
+                <div id="panelColab" class="tab-panel">
+                    <p class="panel-desc">
+                        Copy and run this cell in your Google Colab notebook to connect it to the homelab Headscale network:
+                    </p>
+                    <textarea class="output-height-250" id="revealColabCode" readonly></textarea>
+                    <button class="btn btn-accent config-output" onclick="copyCode('revealColabCode')">Copy Cell Code</button>
+                </div>
+
+                <!-- Kaggle Panel -->
+                <div id="panelKaggle" class="tab-panel is-hidden">
+                    <p class="panel-desc">
+                        Copy and run this cell in your Kaggle notebook to connect it to the homelab Headscale network:
+                    </p>
+                    <textarea class="output-height-250" id="revealKaggleCode" readonly></textarea>
+                    <button class="btn btn-accent config-output" onclick="copyCode('revealKaggleCode')">Copy Cell Code</button>
+                </div>
+
+                <!-- Bash Panel -->
+                <div id="panelBash" class="tab-panel is-hidden">
+                    <p class="panel-desc">
+                        Run this bash script on your remote Linux host to install Tailscale, connect it, configure SSH, and set up the Antigravity IDE remote server:
+                    </p>
+                    <textarea class="output-height-250" id="revealBashCode" readonly></textarea>
+                    <button class="btn btn-accent config-output" onclick="copyCode('revealBashCode')">Copy Bash Script</button>
+                </div>
+
+                <!-- Common Connection Details -->
+                <div class="section-divider">
+                    <div class="detail-row">
+                        <strong>SSH Username</strong>
+                        <span class="detail-value">root / user</span>
+                    </div>
+                    <div class="detail-row">
+                        <strong>SSH Password</strong>
+                        <span id="revealRemoteSshPass" class="detail-value secret-value"></span>
+                    </div>
+                    <div class="detail-row">
+                        <strong>Server URL</strong>
+                        <span id="revealRemoteURL" class="detail-value"></span>
+                    </div>
+                    <div class="detail-row">
+                        <strong>Auth Key</strong>
+                        <span id="revealRemoteKey" class="detail-value"></span>
+                    </div>
+                    <div class="detail-row">
+                        <strong>User Account</strong>
+                        <span class="detail-value">cloud</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- OpenVPN Reveal -->
+            <div id="openvpnReveal" data-service-panel class="workspace-panel">
+                <h2>OpenVPN Approved</h2>
+                <p class="panel-desc">
+                    Your OpenVPN connection has been successfully approved! Scan the QR code below with your mobile device to download the profile, click the download button, or copy the configuration text.
+                </p>
+                <div id="ovpnConfigDetails">
+                    <img id="revealOvpnQR" class="qr-img" src="" alt="OpenVPN QR Code">
+                    <a id="revealOvpnDownload" href="" class="btn btn-accent block-link download-link">Download .ovpn Profile</a>
+                    <textarea id="revealOvpnConfig" class="output-height-240" readonly></textarea>
+                    <button class="btn full-width copy-button" onclick="copyCode('revealOvpnConfig')">Copy Configuration Text</button>
+                </div>
+            </div>
+
+            <!-- Ntfy Reveal -->
+            <div id="ntfyReveal" data-service-panel class="workspace-panel">
+                <h2>Ntfy Approved</h2>
+                <p class="panel-desc">Dynamic topic subscription token generated. Use these topics to push notification payloads from bash, scripts, or local daemons.</p>
+                <div class="detail-row">
+                    <strong>Topic URL</strong>
+                    <span id="revealNtfyTopic" class="detail-value"></span>
+                </div>
+                <div class="detail-row">
+                    <strong>Response URL</strong>
+                    <span id="revealNtfyResponse" class="detail-value"></span>
+                </div>
+                <strong class="field-help">Access Token</strong>
+                <textarea class="output-height-80" id="revealNtfyToken" readonly></textarea>
+            </div>
+
+            <!-- GitHub Reveal -->
+            <div id="githubReveal" data-service-panel class="workspace-panel">
+                <h2>GitHub Approved</h2>
+                <p class="panel-desc">Secure temporary Personal Access Token authorized for access to the developer repos and org modules.</p>
+                <strong class="field-help">Personal Access Token</strong>
+                <textarea class="output-height-80" id="revealGithubToken" readonly></textarea>
+            </div>
+
+            <!-- Xray Reveal -->
+            <div id="xrayReveal" data-service-panel class="workspace-panel">
+                <h2>Xray Approved</h2>
+
+                <div class="is-hidden" id="xrayRegisterPrompt">
+                    <p class="panel-desc">
+                        Your access request is authorized. Click below to securely generate your proxy credentials and register your keys on the Xray routing service.
+                    </p>
+                    <button id="btnXrayRegister" class="btn btn-accent full-width" onclick="performXrayRegistration()">
+                        Register Xray Client
+                    </button>
+                    <div class="registration-status" id="xrayRegisterStatus"></div>
+                </div>
+
+                <div class="is-hidden" id="xrayConfigDetails">
+                    <p class="panel-desc">Proxy subscription credentials active. Load the config block into your v2ray/xray client core.</p>
+                    <img id="revealXrayQR" class="qr-img" src="" alt="Xray QR Code">
+                    <textarea id="revealXrayConfig" class="output-height-180" readonly></textarea>
+                </div>
+            </div>
+
+            <!-- Matrix Reveal -->
+            <div id="matrixReveal" data-service-panel class="workspace-panel">
+                <h2>Matrix Chat Approved</h2>
+
+                <div id="matrixRegisterPrompt">
+                    <p class="panel-desc">
+                        Your access request is authorized. Please choose your desired username and password to create your account on the Matrix homeserver.
+                    </p>
+                    <div class="detail-row detail-row-compact">
+                        <strong>Username</strong>
+                        <input class="form-input" type="text" id="matrixRegUsername" placeholder="e.g. alice">
+                    </div>
+                    <div class="detail-row detail-row-spaced">
+                        <strong>Password</strong>
+                        <input class="form-input" type="password" id="matrixRegPassword" placeholder="Minimum 8 characters">
+                    </div>
+                    <button id="btnMatrixRegister" class="btn btn-accent full-width" onclick="performMatrixRegistration()">
+                        Create Matrix Account
+                    </button>
+                    <div class="registration-status" id="matrixRegisterStatus"></div>
+                </div>
+
+                <div class="is-hidden" id="matrixSuccessDetails">
+                    <p class="success-message">
+                        Account created successfully. You can now log into the Matrix chat server.
+                    </p>
+                    <div class="detail-row">
+                        <strong>User ID</strong>
+                        <span id="revealMatrixUserId" class="detail-value"></span>
+                    </div>
+                    <div class="detail-row margin-bottom-20">
+                        <strong>Home Server</strong>
+                        <span class="detail-value">{{ matrix_public_url }}</span>
+                    </div>
+                    <a href="{{ matrix_public_url }}" target="_blank" class="btn btn-accent block-link">
+                        Open Element Chat Client
+                    </a>
+                </div>
+            </div>
+
+            <!-- Admin Reveal -->
+            <div id="adminReveal" data-service-panel class="workspace-panel">
+                <h2>Service Administration</h2>
+                <p class="panel-desc">
+                    Direct access links to active administrative control panels hosted on the homelab network:
+                </p>
+                <div class="admin-links">
+                    <div class="admin-link-card">
+                        <strong>Portainer</strong>
+                        <span>Docker Container Management</span>
+                        <a href="{{ portainer_url }}" target="_blank" class="btn-link">Open Panel ↗</a>
+                    </div>
+                    <div class="admin-link-card">
+                        <strong>Nginx Proxy Manager</strong>
+                        <span>Reverse Proxy Routing</span>
+                        <a href="{{ nginx_admin_url }}" target="_blank" class="btn-link">Open Panel ↗</a>
+                    </div>
+                    <div class="admin-link-card">
+                        <strong>Headscale GUI</strong>
+                        <span>WireGuard VPN Orchestrator</span>
+                        <a href="{{ headscale_admin_url }}" target="_blank" class="btn-link">Open Panel ↗</a>
+                    </div>
+                    <div class="admin-link-card">
+                        <strong>Pi-hole</strong>
+                        <span>Network-wide DNS Ad-Blocker</span>
+                        <a href="{{ dns_admin_url }}" target="_blank" class="btn-link">Open Panel ↗</a>
+                    </div>
+                    <div class="admin-link-card">
+                        <strong>Vaultwarden</strong>
+                        <span>Self-Hosted Password Manager</span>
+                        <a href="{{ vault_admin_url }}" target="_blank" class="btn-link">Open Panel ↗</a>
+                    </div>
+                    <div class="admin-link-card">
+                        <strong>Glances</strong>
+                        <span>Raspberry Pi System Monitor</span>
+                        <a href="{{ glances_admin_url }}" target="_blank" class="btn-link">Open Panel ↗</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- WireGuard Service Node Reveal -->
+            <div id="wireguard_service_nodeReveal" data-service-panel class="workspace-panel">
+                <h2>WireGuard Approved</h2>
+
+                <div class="is-hidden" id="serviceNodeWgRegisterPrompt">
+                    <p class="panel-desc">
+                        Your access request is authorized. Click below to securely generate your client configuration and register your keys on the service-node WireGuard VPN server.
+                    </p>
+                    <button id="btnServiceNodeWgRegister" class="btn btn-accent full-width" onclick="performServiceNodeWgRegistration()">
+                        Register WireGuard Client
+                    </button>
+                    <div class="registration-status" id="serviceNodeWgRegisterStatus"></div>
+                </div>
+
+                <div class="is-hidden" id="serviceNodeWgConfigDetails">
+                    <p class="panel-desc">Client keys registered and tunnels active on service-node. Scan the QR code with your mobile app or load the profile configuration below.</p>
+                    <img id="revealServiceNodeWgQR" class="qr-img" src="" alt="WireGuard QR Code">
+                    <textarea class="output-height-280" id="revealServiceNodeWgConfig" readonly></textarea>
+                </div>
+            </div>
+
+            <!-- Service Node Monitor Reveal -->
+            <div id="monitor_service_nodeReveal" data-service-panel class="workspace-panel">
+                <h2>Glances Approved</h2>
+                <p class="panel-desc">Secure authorization granted. You can monitor system statistics on service-node via Glances.</p>
+                <div class="detail-row">
+                    <strong>Tailscale IP</strong>
+                    <span id="revealServiceNodeMonitorIP" class="detail-value"></span>
+                </div>
+                <div class="detail-row margin-bottom-20">
+                    <strong>Glances Port</strong>
+                    <span id="revealServiceNodeMonitorPort" class="detail-value"></span>
+                </div>
+                <a id="revealServiceNodeMonitorLink" href="" target="_blank" class="btn btn-accent block-link">
+                    Open Glances Web UI ↗
+                </a>
+            </div>
+
+            <!-- Service Node Admin Reveal -->
+            <div id="admin_service_nodeReveal" data-service-panel class="workspace-panel">
+                <h2>Service Administration</h2>
+                <p class="panel-desc">Real-time status of custom hosted services running on service-node. Ensure doze management has not killed them.</p>
+
+                <div id="serviceNodeAdminServicesList" class="service-status-list">
+                    <!-- Services statuses will be loaded here -->
+                </div>
+
+                <div class="admin-links">
+                    <div class="admin-link-card">
+                        <strong>Webproc UI</strong>
+                        <span>Dnsmasq Admin Interface (Port <span id="revealServiceNodeWebprocPort">8080</span>)</span>
+                        <a id="revealServiceNodeWebprocLink" href="" target="_blank" class="btn-link">Open Panel ↗</a>
+                    </div>
+                    <div class="admin-link-card">
+                        <strong>Glances Monitor</strong>
+                        <span>Termux System Monitor (Port 61208)</span>
+                        <a id="revealServiceNodeGlancesAdminLink" href="" target="_blank" class="btn-link">Open Panel ↗</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/portal.js') }}"></script>
+</body>
+</html>

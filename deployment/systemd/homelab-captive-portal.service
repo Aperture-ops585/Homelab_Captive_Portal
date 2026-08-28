@@ -1,0 +1,18 @@
+[Unit]
+Description=Homelab Captive Portal
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=homelab-portal
+Group=homelab-portal
+WorkingDirectory=/opt/homelab-captive-portal
+Environment=HOMELAB_PORTAL_CONFIG=/etc/homelab-captive-portal/config.json
+Environment=HOMELAB_PORTAL_CREDENTIALS=/etc/homelab-captive-portal/credentials.json
+ExecStart=/opt/homelab-captive-portal/.venv/bin/gunicorn --bind 127.0.0.1:5002 --workers 1 --threads 4 --timeout 30 homelab_captive_portal.wsgi:app
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
